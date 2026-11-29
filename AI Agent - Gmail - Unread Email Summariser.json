@@ -1,0 +1,196 @@
+{
+  "name": "AI Agent - Gmail - Unread Email Summariser",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "n1",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "id": "n2",
+      "name": "Get 5 Unread Emails",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "2aa7fc8f-5497-4a28-8917-fc809774b9c3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bluTw1bRymsDxaIA",
+          "name": "Gmail-OAuth-kanagaraj.dts1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write ONE line (20 words maximum) describing this email.\nNo greeting, no heading, no extra text.\n\nFrom: {{ $json.From }}\nSubject: {{ $json.Subject }}\nPreview: {{ $json.snippet }}",
+        "options": {}
+      },
+      "id": "n3",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "n4",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "e4y3LyG1SJsA26UP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n5",
+      "name": "Combine Summaries",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        784,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "kanagaraj.dts3@gmail.com",
+        "subject": "Your 5 unread emails",
+        "emailType": "text",
+        "message": "={{ $json.output.join('\\n\\n') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "n6",
+      "name": "Send Summary Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        0
+      ],
+      "webhookId": "e31fd54f-4903-4476-8bb1-e2d26feee14e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bluTw1bRymsDxaIA",
+          "name": "Gmail-OAuth-kanagaraj.dts3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Combine Summaries",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Combine Summaries": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send Summary Email",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get 5 Unread Emails": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "AI Agent",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "AI Agent",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get 5 Unread Emails",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9b5f0cf2-3d6b-4fda-80d0-0437e5bdf3bc",
+  "meta": {
+    "instanceId": "08fa0d46daefc2a3eab9106f34c851a2c45a64314dda7c04a8bb1da34675a9d3"
+  },
+  "nodeGroups": [],
+  "id": "D6bqYvqi5OOrl7Ke",
+  "tags": []
+}
